@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="#f4e5f5" name="theme-color"/>
+  <meta content="yes" name="apple-mobile-web-app-capable"/>
+  <title>
+   KYS • Spotting diary
+  </title>
+  <style>
+   
+    * {
+      box-sizing:border-box
+    }
+    body {
+      margin:0;
+      background:#faf5fb;
+      color:#493b53;
+      font:15px system-ui,sans-serif
+    }
+    main {
+      max-width:950px;
+      margin:auto;
+      padding:20px
+    }
+    h1 {
+      font-size:30px;
+      margin:0
+    }
+    h2 {
+      font-size:20px
+    }
+    h3 {
+      margin:8px 0
+    }
+    p {
+      line-height:1.5
+    }
+    small,.muted {
+      color:#796c82
+    }
+    header {
+      padding:18px 0
+    }
+    nav {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-bottom:20px
+    }
+    button,input,select,textarea {
+      font:inherit;
+      border:1px solid #dfcce7;
+      border-radius:12px;
+      padding:11px;
+      color:inherit;
+      background:white
+    }
+    button {
+      cursor:pointer;
+      background:#eee0f5;
+      font-weight:600
+    }
+    button.active,button.primary {
+      background:#79528e;
+      color:white;
+      border-color:#79528e
+    }
+    button.danger {
+      background:#f9e1e9
+    }
+    input,select,textarea {
+      width:100%;
+      min-width:0
+    }
+    label {
+      display:grid;
+      gap:5px;
+      font-size:13px;
+      font-weight:600
+    }
+    section,.panel,details.plate {
+      background:white;
+      border:1px solid #ebddec;
+      border-radius:18px;
+      padding:17px;
+      margin-bottom:12px
+    }
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+      gap:10px
+    }
+    .stat {
+      background:#f3e8f8;
+      padding:15px;
+      border-radius:14px
+    }
+    .stat:nth-child(even) {
+      background:#fbe5ed
+    }
+    .stat b {
+      display:block;
+      font-size:26px;
+      margin-top:5px
+    }
+    .bar {
+      height:12px;
+      background:#eee4f1;
+      border-radius:20px;
+      overflow:hidden
+    }
+    .bar i {
+      display:block;
+      height:100%;
+      background:#a67abb
+    }
+    .line {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap
+    }
+    .line>* {
+      flex:0 1 auto
+    }
+    .line input {
+      flex:1;
+      min-width:100px
+    }
+    summary {
+      cursor:pointer;
+      font-weight:700;
+      list-style-position:inside
+    }
+    .branch {
+      border-left:3px solid #e1c4ec;
+      margin:12px 0 0 12px;
+      padding:8px 12px;
+      background:#fcf8fd;
+      border-radius:0 12px 12px 0
+    }
+    .branch p {
+      margin:5px 0;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere
+    }
+    .tag {
+      display:inline-block;
+      background:#f4dce9;
+      padding:4px 8px;
+      border-radius:20px;
+      font-size:12px
+    }
+    .rowstat {
+      display:grid;
+      grid-template-columns:minmax(90px,1fr) 2fr 40px;
+      gap:10px;
+      align-items:center;
+      margin:10px 0
+    }
+    .hidden {
+      display:none!important
+    }
+    #toast {
+      position:fixed;
+      bottom:15px;
+      left:50%;
+      transform:translateX(-50%);
+      background:#493b53;
+      color:white;
+      padding:12px;
+      border-radius:12px;
+      max-width:90%;
+      z-index:5
+    }
+    footer {
+      font-size:12px;
+      color:#796c82
+    }
+    @media(max-width:500px) {
+      main {
+        padding:12px
+      }
+      .grid {
+        grid-template-columns:repeat(2,minmax(0,1fr))
+      }
+      button {
+        padding:10px 9px
+      }
+    }
+   
+  </style>
+ </head>
+ <body>
+  <main>
+   <header>
+    <h1>
+     ♡ KYS Tracker
+    </h1>
+    <p class="muted">
+     Ellie &amp; Alex · The road to 999
+    </p>
+   </header>
+   <nav id="nav">
+    <button class="active" data-tab="collection">
+     Collection
+    </button>
+    <button data-tab="add">
+     + Sighting
+    </button>
+    <button data-tab="stats">
+     Statistics
+    </button>
+    <button data-tab="backup">
+     Backup
+    </button>
+   </nav>
+   <div class="tab" id="collection">
+    <section>
+     <div id="overview">
+     </div>
+     <p>
+      <label>
+       Look up a plate or search details
+       <input autocomplete="off" id="search" placeholder="e.g. 067, BMW, Limassol"/>
+      </label>
+     </p>
+     <div class="grid">
+      <label>
+       Show
+       <select id="filter">
+        <option value="found">
+         Confirmed plates
+        </option>
+        <option value="uncertain">
+         Uncertain sightings
+        </option>
+        <option value="missing">
+         Missing plates
+        </option>
+        <option value="all">
+         All plates
+        </option>
+       </select>
+      </label>
+      <label>
+       Sort
+       <select id="sort">
+        <option value="number">
+         Plate number
+        </option>
+        <option value="recent">
+         Latest sighting date
+        </option>
+        <option value="frequent">
+         Most sightings
+        </option>
+       </select>
+      </label>
+     </div>
+     <p id="lookup">
+     </p>
+    </section>
+    <div id="results">
+    </div>
+   </div>
+   <div class="tab hidden" id="add">
+    <section>
+     <h2 id="formTitle">
+      New sighting
+     </h2>
+     <form id="entry">
+      <div class="grid">
+       <label>
+        Plate number
+        <input name="plate" pattern="[0-9]{1,3}(/[0-9]{1,3})?" placeholder="067 or 669/699" required=""/>
+       </label>
+       <label>
+        Spotted by
+        <select name="observer">
+         <option>
+          Ellie
+         </option>
+         <option>
+          Alex
+         </option>
+         <option>
+          Both
+         </option>
+         <option>
+          Unknown
+         </option>
+        </select>
+       </label>
+       <label>
+        Date
+        <input name="date" type="date"/>
+       </label>
+       <label>
+        Time
+        <input name="time" type="time"/>
+       </label>
+       <label>
+        Model
+        <input name="model"/>
+       </label>
+       <label>
+        Colour
+        <input name="color"/>
+       </label>
+      </div>
+      <p>
+       <label>
+        Location
+        <input name="location"/>
+       </label>
+      </p>
+      <p>
+       <label>
+        Notes
+        <textarea name="notes" rows="3"></textarea>
+       </label>
+      </p>
+      <div class="line">
+       <button class="primary" type="submit">
+        Save sighting
+       </button>
+       <button id="cancel" type="button">
+        Cancel
+       </button>
+      </div>
+     </form>
+    </section>
+   </div>
+   <div class="tab hidden" id="stats">
+   </div>
+   <div class="tab hidden" id="backup">
+    <section>
+     <h2>
+      Backup &amp; restore
+     </h2>
+     <p>
+      Data is stored on this browser only. Export regularly and before clearing browser data or switching devices.
+     </p>
+     <button class="primary" id="export">
+      Export JSON backup
+     </button>
+     <p>
+      <label>
+       Choose JSON backup
+       <input accept=".json,application/json" id="file" type="file"/>
+      </label>
+     </p>
+     <label>
+      Import mode
+      <select id="mode">
+       <option value="merge">
+        Merge (skip matching sighting IDs)
+       </option>
+       <option value="replace">
+        Replace entire collection
+       </option>
+      </select>
+     </label>
+     <p>
+      <button id="import">
+       Restore selected backup
+      </button>
+     </p>
+     <p class="muted" id="backupInfo">
+     </p>
+    </section>
+   </div>
+   <footer>
+    Private local diary · No account or server required
+   </footer>
+  </main>
+  <div class="hidden" id="toast" role="status">
+  </div>
+  <script>
+   
+   'use strict';
+   const $ = id => document.getElementById(id), KEY = 'kys-diary-v1', fields = ['plate', 'date', 'time', 'observer', 'model', 'color', 'location', 'notes'];
+   let data = [], editing = null, tab = 'collection';
+   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+   const norm = v => { let s = String(v).trim().replace(/^KYS\s*/i, ''); if (!/^\d{1,3}(\/\d{1,3})?$/.test(s))
+       throw Error('Use numbers 001–999, or two alternatives separated by /.'); let a = s.split('/').map(x => { if (+x < 1 || +x > 999)
+       throw Error('Plate must be 001–999'); return x.padStart(3, '0'); }); return [...new Set(a)].sort().join('/'); };
+   const uid = () => globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2);
+   function validate(obj) { if (obj.version !== 1 || !Array.isArray(obj.sightings))
+       throw Error('Invalid KYS backup format'); let ids = new Set(); return obj.sightings.map(x => { if (!x || typeof x.id !== 'string' || !x.id || ids.has(x.id))
+       throw Error('Invalid or duplicate sighting ID'); ids.add(x.id); let y = { id: x.id }; for (let f of fields) {
+       if (typeof x[f] !== 'string')
+           throw Error('Invalid field: ' + f);
+       y[f] = x[f];
+   } y.plate = norm(y.plate); if (!['Ellie', 'Alex', 'Both', 'Unknown'].includes(y.observer))
+       throw Error('Invalid observer'); if (y.date && !/^\d{4}-\d{2}-\d{2}$/.test(y.date))
+       throw Error('Invalid date'); if (y.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(y.time))
+       throw Error('Invalid time'); return y; }); }
+   function notify(s) { $('toast').textContent = s; $('toast').classList.remove('hidden'); clearTimeout(notify.t); notify.t = setTimeout(() => $('toast').classList.add('hidden'), 3500); }
+   function save(next) { try {
+       localStorage.setItem(KEY, JSON.stringify({ version: 1, sightings: next }));
+       data = next;
+       render();
+       return true;
+   }
+   catch (e) {
+       alert('Could not save: ' + e.message);
+       return false;
+   } }
+   try {
+       let stored = localStorage.getItem(KEY);
+       if (stored)
+           data = validate(JSON.parse(stored));
+   }
+   catch (e) {
+       alert('Saved data could not be loaded. Export or recover your browser data before adding entries. ' + e.message);
+   }
+   function show(t) { tab = t; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('hidden', x.id !== t)); document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('active', x.dataset.tab === t)); render(); }
+   function group() { let m = new Map(); for (let x of data) {
+       if (!m.has(x.plate))
+           m.set(x.plate, []);
+       m.get(x.plate).push(x);
+   } return m; }
+   const pct = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '0.0%';
+   function stat(a, b) { return `<div class="stat">${esc(a)}<b>${esc(b)}</b></div>`; }
+   function progress(n) { return `<div class="grid">${stat('Unique found', n)}${stat('Remaining', 999 - n)}${stat('Complete', pct(n, 999))}</div><p class="bar"><i style="width:${n / 999 * 100}%"></i></p>`; }
+   function branch(x) { return `<div class="branch"><div class="line"><span class="tag">${esc(x.observer)}</span><small>${esc(x.date || 'Date unknown')} ${esc(x.time)}</small></div><p><b>${esc(x.model || 'Model unknown')}</b> ${esc(x.color)}</p><p>${esc(x.location)}</p>${x.notes ? `<p class="muted">${esc(x.notes)}</p>` : ''}<div class="line"><button data-action="edit" data-id="${esc(x.id)}">Edit</button><button class="danger" data-action="delete" data-id="${esc(x.id)}">Delete</button></div></div>`; }
+   function renderCollection() { let m = group(), n = [...m.keys()].filter(k => !k.includes('/')).length; $('overview').innerHTML = progress(n); let q = $('search').value.trim().toLowerCase().replace(/^kys\s*/, ''); let exact = /^\d{1,3}$/.test(q) ? q.padStart(3, '0') : null; let f = $('filter').value; let keys = [...m.keys()]; if (f === 'missing' || f === 'all' || exact)
+       keys = [...new Set([...keys, ...Array.from({ length: 999 }, (_, i) => String(i + 1).padStart(3, '0'))])]; keys = keys.filter(k => { let a = m.get(k) || []; if (exact)
+       return k.split('/').includes(exact); if (f === 'found' && (!a.length || k.includes('/')))
+       return false; if (f === 'uncertain' && !k.includes('/'))
+       return false; if (f === 'missing' && (a.length || k.includes('/')))
+       return false; return !q || k.includes(q) || a.some(x => fields.some(f => x[f].toLowerCase().includes(q))); }); let latest = k => (m.get(k) || []).map(x => x.date + ' ' + x.time).sort().at(-1) || ''; keys.sort((a, b) => $('sort').value === 'frequent' ? (m.get(b)?.length || 0) - (m.get(a)?.length || 0) || a.localeCompare(b) : $('sort').value === 'recent' ? latest(b).localeCompare(latest(a)) || a.localeCompare(b) : a.localeCompare(b)); $('lookup').textContent = exact ? `KYS ${exact}: ${m.has(exact) ? 'Already spotted ' + m.get(exact).length + ' time(s)' : 'Not confirmed yet'}` : `${keys.length} results`; $('results').innerHTML = keys.map(k => { let a = m.get(k) || [], last = a.at(-1); return `<details class="plate" ${exact ? 'open' : ''}><summary>KYS ${esc(k)} · ${a.length ? `${a.length} sighting${a.length === 1 ? '' : 's'} ${k.includes('/') ? ' · Uncertain' : ''}` : 'Not found'} ${last ? `<small> · ${esc(last.model)}</small>` : ''}</summary>${a.map(branch).join('')}<p><button data-action="new" data-plate="${esc(k)}">+ Add sighting</button></p></details>`; }).join('') || '<p>No matching entries.</p>'; }
+   function ranking(title, items) { let sorted = Object.entries(items).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); let max = sorted[0]?.[1] || 1; return `<section><h2>${esc(title)}</h2>${sorted.length ? sorted.map(([k, v]) => `<div class="rowstat"><span>${esc(k)}</span><div class="bar"><i style="width:${v / max * 100}%"></i></div><b>${v}</b></div>`).join('') : 'No data yet'}</section>`; }
+   function renderStats() { let confirmed = data.filter(x => !x.plate.includes('/')), m = group(), n = new Set(confirmed.map(x => x.plate)).size; let e = new Set(confirmed.filter(x => ['Ellie', 'Both'].includes(x.observer)).map(x => x.plate)).size, a = new Set(confirmed.filter(x => ['Alex', 'Both'].includes(x.observer)).map(x => x.plate)).size; let es = confirmed.filter(x => ['Ellie', 'Both'].includes(x.observer)).length, as = confirmed.filter(x => ['Alex', 'Both'].includes(x.observer)).length; let days = {}, months = {}, week = {}, freq = {}, first = {}; for (let x of confirmed) {
+       freq['KYS ' + x.plate] = (freq['KYS ' + x.plate] || 0) + 1;
+       if (x.date) {
+           days[x.date] = (days[x.date] || 0) + 1;
+           let mo = x.date.slice(0, 7);
+           months[mo] = (months[mo] || 0) + 1;
+           let w = new Date(x.date + 'T12:00:00').toLocaleDateString('en', { weekday: 'long' });
+           week[w] = (week[w] || 0) + 1;
+           if (!first[x.plate] || x.date < first[x.plate])
+               first[x.plate] = x.date;
+       }
+   } let newdays = {}; for (let d of Object.values(first))
+       newdays[d] = (newdays[d] || 0) + 1; let top = (o, k) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k)); $('stats').innerHTML = `<section><h2>Collection progress</h2>${progress(n)}<div class="grid">${stat('All sightings', data.length)}${stat('Confirmed repeats', confirmed.length - n)}${stat('Uncertain sightings', data.length - confirmed.length)}${stat('Confirmed without date', confirmed.filter(x => !x.date).length)}</div></section><section><h2>Ellie vs Alex</h2><div class="grid">${stat('Ellie · unique', e)}${stat('Alex · unique', a)}${stat('Ellie · collection share', pct(e, n))}${stat('Alex · collection share', pct(a, n))}${stat('Ellie · sightings', es)}${stat('Alex · sightings', as)}</div><p><b>${e === a ? 'Tied on unique plates' : `${e > a ? 'Ellie' : 'Alex'} leads by ${Math.abs(e - a)} unique plates`}</b></p><p class="muted">Both counts for each person. Percentages use all confirmed unique plates as denominator and can overlap. Unknown observers are not credited.</p></section>${ranking('Busiest dates · all confirmed sightings', top(days, 10))}${ranking('Most new plates by first recorded date', top(newdays, 10))}${ranking('Sightings by weekday', week)}${ranking('Sightings by month', months)}${ranking('Most frequently spotted plates', top(freq, 15))}`; }
+   function render() { if (tab === 'collection')
+       renderCollection(); if (tab === 'stats')
+       renderStats(); $('backupInfo').textContent = data.length + ' sightings currently stored.'; }
+   function openForm(p = '', x = null) { editing = x?.id || null; $('entry').reset(); for (let f of fields)
+       $('entry').elements[f].value = x ? x[f] : f === 'plate' ? p : f === 'date' ? new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) : f === 'observer' ? 'Ellie' : ''; $('formTitle').textContent = x ? 'Edit sighting' : 'New sighting'; show('add'); $('entry').elements.plate.focus(); }
+   $('nav').onclick = e => { let t = e.target.dataset.tab; if (t === 'add')
+       openForm();
+   else if (t)
+       show(t); };
+   $('search').oninput = renderCollection;
+   $('filter').onchange = renderCollection;
+   $('sort').onchange = renderCollection;
+   $('cancel').onclick = () => show('collection');
+   $('results').onclick = e => { let b = e.target.closest('button[data-action]'); if (!b)
+       return; let x = data.find(x => x.id === b.dataset.id); if (b.dataset.action === 'new')
+       openForm(b.dataset.plate); if (b.dataset.action === 'edit' && x)
+       openForm('', x); if (b.dataset.action === 'delete' && x && confirm('Delete this sighting only?'))
+       save(data.filter(y => y.id !== x.id)); };
+   $('entry').onsubmit = e => { e.preventDefault(); try {
+       let x = { id: editing || uid() };
+       for (let f of fields)
+           x[f] = $('entry').elements[f].value.trim();
+       x.plate = norm(x.plate);
+       if (save(editing ? data.map(y => y.id === editing ? x : y) : [...data, x])) {
+           $('search').value = x.plate;
+           show('collection');
+           notify('Sighting saved');
+       }
+   }
+   catch (err) {
+       alert(err.message);
+   } };
+   $('export').onclick = () => { let blob = new Blob([JSON.stringify({ version: 1, sightings: data }, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'KYS-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+   $('import').onclick = async () => { try {
+       let f = $('file').files[0];
+       if (!f)
+           throw Error('Choose a JSON file first');
+       let incoming = validate(JSON.parse(await f.text())), replace = $('mode').value === 'replace';
+       if (replace && !confirm('Replace all current sightings? Export a backup first if needed.'))
+           return;
+       let ids = new Set(data.map(x => x.id)), next = replace ? incoming : [...data, ...incoming.filter(x => !ids.has(x.id))];
+       if (save(next))
+           notify('Backup restored · ' + next.length + ' sightings');
+   }
+   catch (e) {
+       alert(e.message);
+   } };
+   window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) {
+       try {
+           data = validate(JSON.parse(e.newValue));
+           render();
+       }
+       catch { }
+   } });
+   render();
+  
+  </script>
+ </body>
+</html>
