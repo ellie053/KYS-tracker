@@ -1,4 +1,4 @@
-const CACHE_NAME = "KYS-tracker-v7";
+const CACHE_NAME = "KYS-tracker-v8";
 const APP_FILES = [
  "./",
  "./index.html",
