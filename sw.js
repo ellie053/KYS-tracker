@@ -1,10 +1,10 @@
-const CACHE_NAME = "KYS-tracker-v6";
+const CACHE_NAME = "KYS-tracker-v7";
 const APP_FILES = [
  "./",
  "./index.html",
  "./manifest.json",
- "./KYS-icon-192.png",
- "./KYS-icon-512.png"
+ "./KYS-icon-192.png?v=7",
+ "./KYS-icon-512.png?v=7",
 ];
 self.addEventListener("install", event => {
  event.waitUntil(
